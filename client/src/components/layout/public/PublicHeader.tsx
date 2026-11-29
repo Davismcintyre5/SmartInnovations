@@ -7,6 +7,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { Drawer } from '@/components/ui/Drawer';
 import { Dropdown, DropdownItem, DropdownSeparator } from '@/components/ui/Dropdown';
 import { useAuth } from '@/context/AuthContext';
+import { useSite } from '@/context/SiteContext';
 import { useTheme } from '@/context/ThemeContext';
 import { cn } from '@/utils/cn';
 
@@ -18,6 +19,7 @@ const NAV = [
 
 export function PublicHeader() {
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
+  const { settings } = useSite();
   const { resolvedTheme, toggle } = useTheme();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -62,7 +64,9 @@ export function PublicHeader() {
   ) : (
     <div className="flex items-center gap-2">
       <Button variant="ghost" size="sm" onClick={() => navigate('/login')}>Sign in</Button>
-      <Button size="sm" onClick={() => navigate('/register')}>Get started</Button>
+      {settings?.registrationOpen && (
+        <Button size="sm" onClick={() => navigate('/register')}>Get started</Button>
+      )}
     </div>
   );
 
@@ -124,7 +128,9 @@ export function PublicHeader() {
           ) : (
             <>
               <Button variant="outline" fullWidth onClick={() => { setMobileOpen(false); navigate('/login'); }}>Sign in</Button>
-              <Button fullWidth onClick={() => { setMobileOpen(false); navigate('/register'); }}>Get started</Button>
+              {settings?.registrationOpen && (
+                <Button fullWidth onClick={() => { setMobileOpen(false); navigate('/register'); }}>Get started</Button>
+              )}
             </>
           )}
         </div>

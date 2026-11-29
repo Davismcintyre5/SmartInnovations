@@ -3,6 +3,8 @@ import { Routes, Route } from 'react-router-dom';
 import { ProtectedRoute } from './ProtectedRoute';
 import { InnovatorLayout } from '@/components/layout/innovator/InnovatorLayout';
 import { Spinner } from '@/components/ui/Spinner';
+import { useSite } from '@/context/SiteContext';
+import { MaintenanceNotice } from './MaintenanceNotice';
 
 const ComingSoon = lazy(() => import('./ComingSoon'));
 
@@ -19,6 +21,12 @@ function Page({ children }: { children: React.ReactNode }) {
 }
 
 export default function InnovatorApp() {
+  const { settings } = useSite();
+
+  if (settings?.portalMaintenanceMode) {
+    return <MaintenanceNotice scope="portal" />;
+  }
+
   return (
     <Routes>
       <Route

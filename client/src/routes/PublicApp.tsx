@@ -1,9 +1,24 @@
 import { lazy, Suspense } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import { PublicLayout } from '@/components/layout/public/PublicLayout';
 import { Spinner } from '@/components/ui/Spinner';
+import { useSite } from '@/context/SiteContext';
+import { MaintenanceNotice } from './MaintenanceNotice';
 
 const ComingSoon = lazy(() => import('./ComingSoon'));
+const LoginPage = lazy(() => import('@/pages/auth/LoginPage'));
+const RegisterPage = lazy(() => import('@/pages/auth/RegisterPage'));
+const ForgotPasswordPage = lazy(() => import('@/pages/auth/ForgotPasswordPage'));
+const ResetPasswordPage = lazy(() => import('@/pages/auth/ResetPasswordPage'));
+const VerifyEmailPage = lazy(() => import('@/pages/auth/VerifyEmailPage'));
+const PendingApprovalPage = lazy(() => import('@/pages/auth/PendingApprovalPage'));
+const AUTH_ROUTES = new Set([
+  '/login',
+  '/forgot-password',
+  '/reset-password',
+  '/verify-email',
+  '/pending-approval',
+]);
 
 function PageFallback() {
   return (
@@ -18,6 +33,13 @@ function Page({ children }: { children: React.ReactNode }) {
 }
 
 export default function PublicApp() {
+  const { pathname } = useLocation();
+  const { settings } = useSite();
+
+  if (settings?.publicMaintenanceMode && !AUTH_ROUTES.has(pathname)) {
+    return <MaintenanceNotice scope="public" />;
+  }
+
   return (
     <Routes>
       <Route element={<PublicLayout />}>
@@ -26,12 +48,12 @@ export default function PublicApp() {
         <Route path="innovations/:id" element={<Page><ComingSoon /></Page>} />
         <Route path="ideas" element={<Page><ComingSoon /></Page>} />
         <Route path="ideas/:id" element={<Page><ComingSoon /></Page>} />
-        <Route path="login" element={<Page><ComingSoon /></Page>} />
-        <Route path="register" element={<Page><ComingSoon /></Page>} />
-        <Route path="forgot-password" element={<Page><ComingSoon /></Page>} />
-        <Route path="reset-password" element={<Page><ComingSoon /></Page>} />
-        <Route path="verify-email" element={<Page><ComingSoon /></Page>} />
-        <Route path="pending-approval" element={<Page><ComingSoon /></Page>} />
+        <Route path="login" element={<Page><LoginPage /></Page>} />
+        <Route path="register" element={<Page><RegisterPage /></Page>} />
+        <Route path="forgot-password" element={<Page><ForgotPasswordPage /></Page>} />
+        <Route path="reset-password" element={<Page><ResetPasswordPage /></Page>} />
+        <Route path="verify-email" element={<Page><VerifyEmailPage /></Page>} />
+        <Route path="pending-approval" element={<Page><PendingApprovalPage /></Page>} />
         <Route path="legal/:slug" element={<Page><ComingSoon /></Page>} />
         <Route path="about" element={<Page><ComingSoon /></Page>} />
         <Route path="*" element={<Page><ComingSoon /></Page>} />

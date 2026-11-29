@@ -122,7 +122,8 @@ export interface SocialLinks {
 export interface CustomLink { label: string; url: string; sortOrder: number }
 
 export interface PublicSettings {
-  siteName: string; schoolName: string
+  siteName: string; registrationOpen: boolean; schoolName: string
+  publicMaintenanceMode: boolean; portalMaintenanceMode: boolean
   supportEmail: string; supportPhone: string; supportWhatsapp: string
   schoolAddress: string; schoolWebsite: string; contactHours: string
   admissionUrl: string; admissionLabel: string
@@ -131,7 +132,7 @@ export interface PublicSettings {
 }
 
 export interface SiteSettings extends PublicSettings {
-  id: string; registrationOpen: boolean; featuredLimit: number
+  id: string; featuredLimit: number
   updatedBy: string | null; updatedAt: string
 }
 
@@ -312,6 +313,8 @@ export interface AdminHealth {
       appUrl: string
       adminUrl: string
       maintenanceMode: boolean
+      publicMaintenanceMode: boolean
+      portalMaintenanceMode: boolean
       rateLimit: { windowMs: number; max: number; authMax: number }
       keepAlive: { enabled: boolean; verbose: boolean }
     }

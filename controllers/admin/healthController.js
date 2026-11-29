@@ -232,6 +232,8 @@ const details = asyncHandler(async (req, res) => {
       appUrl: env.APP_URL,
       adminUrl: env.ADMIN_URL,
       maintenanceMode: env.MAINTENANCE_MODE,
+      publicMaintenanceMode: siteContext.publicMaintenanceMode,
+      portalMaintenanceMode: siteContext.portalMaintenanceMode,
       rateLimit: {
         windowMs: env.RATE_LIMIT_WINDOW_MS,
         max: env.RATE_LIMIT_MAX,

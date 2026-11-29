@@ -22,6 +22,9 @@ async function getSiteContext({ fresh = false } = {}) {
 
   return {
     siteName: settings.siteName || 'RVNP Innovation Hub',
+    registrationOpen: settings.registrationOpen !== false,
+    publicMaintenanceMode: settings.publicMaintenanceMode === true,
+    portalMaintenanceMode: settings.portalMaintenanceMode === true,
     schoolName: settings.schoolName || 'Rift Valley National Polytechnic',
     supportEmail: settings.supportEmail || env.HDM_FROM_EMAIL,
     supportPhone: settings.supportPhone || '',

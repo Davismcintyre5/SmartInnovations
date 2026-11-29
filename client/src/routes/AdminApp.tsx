@@ -4,7 +4,7 @@ import { AdminLayout } from '@/components/layout/admin/AdminLayout';
 import { ProtectedRoute } from './ProtectedRoute';
 import { Spinner } from '@/components/ui/Spinner';
 
-const LoginPage = lazy(() => import('@/pages/admin/LoginPage'));
+const LoginPage = lazy(() => import('@/pages/auth/AdminLoginPage'));
 const DashboardPage = lazy(() => import('@/pages/admin/DashboardPage'));
 const UsersListPage = lazy(() => import('@/pages/admin/UsersListPage'));
 const UserDetailPage = lazy(() => import('@/pages/admin/UserDetailPage'));

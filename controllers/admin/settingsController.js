@@ -16,7 +16,8 @@ const updateSiteSettings = asyncHandler(async (req, res) => {
     'schoolAddress', 'schoolWebsite', 'contactHours',
     'admissionUrl', 'admissionLabel',
     'socialLinks', 'customLinks',
-    'footerText', 'registrationOpen', 'featuredLimit', 'announcement',
+    'footerText', 'registrationOpen', 'publicMaintenanceMode', 'portalMaintenanceMode',
+    'featuredLimit', 'announcement',
   ];
   for (const key of allowed) {
     if (req.body && req.body[key] !== undefined) doc[key] = req.body[key];

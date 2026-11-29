@@ -96,6 +96,18 @@ export default function SettingsPage() {
                   <FormField label="Footer text"><Textarea rows={2} value={site.footerText} onChange={(e) => setSite({ ...site, footerText: e.target.value })} /></FormField>
                   <FormField label="Announcement"><Input value={site.announcement} onChange={(e) => setSite({ ...site, announcement: e.target.value })} placeholder="Optional top banner" /></FormField>
                   <Switch checked={site.registrationOpen} onChange={(e) => setSite({ ...site, registrationOpen: e.target.checked })} label="Registration open" description="Allow new innovators to register" />
+                  <Switch
+                    checked={site.publicMaintenanceMode}
+                    onChange={(e) => setSite({ ...site, publicMaintenanceMode: e.target.checked })}
+                    label="Public site maintenance"
+                    description="Show a maintenance screen on public pages without affecting the innovator portal"
+                  />
+                  <Switch
+                    checked={site.portalMaintenanceMode}
+                    onChange={(e) => setSite({ ...site, portalMaintenanceMode: e.target.checked })}
+                    label="Innovator portal maintenance"
+                    description="Pause innovator portal access without affecting public pages"
+                  />
                   <div className="flex justify-end"><Button loading={savingSite} onClick={saveSite}>Save site settings</Button></div>
                 </CardBody>
               </Card>

@@ -5,7 +5,7 @@ const { getSiteContext } = require('../../utils/siteContext');
 const getPublicSettings = asyncHandler(async (req, res) => {
   const ctx = await getSiteContext({ fresh: true });
   const {
-    siteName, schoolName,
+    siteName, registrationOpen, publicMaintenanceMode, portalMaintenanceMode, schoolName,
     supportEmail, supportPhone, supportWhatsapp,
     schoolAddress, schoolWebsite, contactHours,
     admissionUrl, admissionLabel,
@@ -14,7 +14,7 @@ const getPublicSettings = asyncHandler(async (req, res) => {
   } = ctx;
 
   return apiResponse.success(res, {
-    siteName, schoolName,
+    siteName, registrationOpen, publicMaintenanceMode, portalMaintenanceMode, schoolName,
     supportEmail, supportPhone, supportWhatsapp,
     schoolAddress, schoolWebsite, contactHours,
     admissionUrl, admissionLabel,

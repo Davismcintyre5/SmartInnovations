@@ -30,6 +30,8 @@ const siteSettingsSchema = new mongoose.Schema(
     ],
     footerText: { type: String, default: '' },
     registrationOpen: { type: Boolean, default: true },
+    publicMaintenanceMode: { type: Boolean, default: false },
+    portalMaintenanceMode: { type: Boolean, default: false },
     featuredLimit: { type: Number, default: 6 },
     announcement: { type: String, default: '' },
     updatedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },

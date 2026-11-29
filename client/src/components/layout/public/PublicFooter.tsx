@@ -51,6 +51,9 @@ export function PublicFooter() {
   }
 
   const socials = Object.entries(settings.socialLinks || {}).filter(([, v]) => v);
+  const accountLinks = ACCOUNT_LINKS.filter(
+    (link) => link.to !== '/register' || settings.registrationOpen
+  );
 
   const handleNewsletter = (e: React.FormEvent) => {
     e.preventDefault();
@@ -118,7 +121,7 @@ export function PublicFooter() {
                   </Link>
                 </li>
               ) : (
-                ACCOUNT_LINKS.map((l) => (
+                accountLinks.map((l) => (
                   <li key={l.to}>
                     <Link to={l.to} className="text-gray-600 transition-colors hover:text-brand-500 dark:text-gray-400">
                       {l.label}
