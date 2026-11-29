@@ -1,0 +1,46 @@
+import { lazy, Suspense } from 'react';
+import { Routes, Route } from 'react-router-dom';
+import { ProtectedRoute } from './ProtectedRoute';
+import { InnovatorLayout } from '@/components/layout/innovator/InnovatorLayout';
+import { Spinner } from '@/components/ui/Spinner';
+
+const ComingSoon = lazy(() => import('./ComingSoon'));
+
+function PageFallback() {
+  return (
+    <div className="flex items-center justify-center py-16">
+      <Spinner />
+    </div>
+  );
+}
+
+function Page({ children }: { children: React.ReactNode }) {
+  return <Suspense fallback={<PageFallback />}>{children}</Suspense>;
+}
+
+export default function InnovatorApp() {
+  return (
+    <Routes>
+      <Route
+        element={
+          <ProtectedRoute>
+            <InnovatorLayout />
+          </ProtectedRoute>
+        }
+      >
+        <Route index element={<Page><ComingSoon /></Page>} />
+        <Route path="innovations" element={<Page><ComingSoon /></Page>} />
+        <Route path="innovations/new" element={<Page><ComingSoon /></Page>} />
+        <Route path="innovations/:id" element={<Page><ComingSoon /></Page>} />
+        <Route path="ideas" element={<Page><ComingSoon /></Page>} />
+        <Route path="collaborations" element={<Page><ComingSoon /></Page>} />
+        <Route path="conversations" element={<Page><ComingSoon /></Page>} />
+        <Route path="conversations/:id" element={<Page><ComingSoon /></Page>} />
+        <Route path="notifications" element={<Page><ComingSoon /></Page>} />
+        <Route path="profile" element={<Page><ComingSoon /></Page>} />
+        <Route path="settings" element={<Page><ComingSoon /></Page>} />
+        <Route path="*" element={<Page><ComingSoon /></Page>} />
+      </Route>
+    </Routes>
+  );
+}
