@@ -30,7 +30,7 @@ export interface User {
   emailVerified: boolean; emailVerifiedAt: string | null
   approvedBy: string | null; approvedAt: string | null
   rejectionReason: string; lastLoginAt: string | null
-  createdAt: string; updatedAt: string
+  createdAt: string; updatedAt: string; deletedAt: string | null
 }
 
 export interface PublicUser {

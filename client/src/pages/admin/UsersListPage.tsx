@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Check, X, Ban, RefreshCw } from 'lucide-react';
+import { Search, Check, X, Ban, RefreshCw, Eye, Trash2 } from 'lucide-react';
 import { Card, CardBody } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
@@ -15,6 +15,7 @@ import { Modal, ModalHeader, ModalBody, ModalFooter } from '@/components/ui/Moda
 import { Textarea } from '@/components/ui/Textarea';
 import { FormField } from '@/components/ui/FormField';
 import { useToast } from '@/hooks/useToast';
+import { useAuth } from '@/context/AuthContext';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useQueryState } from '@/hooks/useQueryState';
 import { formatDate } from '@/utils/formatDate';
@@ -25,6 +26,7 @@ import type { User, UserStatus, PaginationMeta } from '@/types';
 export default function UsersListPage() {
   const navigate = useNavigate();
   const toast = useToast();
+  const { user: currentUser } = useAuth();
   const [status, setStatus] = useQueryState('status');
   const [q, setQ] = useState('');
   const debouncedQ = useDebounce(q, 300);
@@ -35,6 +37,9 @@ export default function UsersListPage() {
   const [error, setError] = useState<string | null>(null);
   const [rejectModal, setRejectModal] = useState<User | null>(null);
   const [rejectReason, setRejectReason] = useState('');
+  const [deleteModal, setDeleteModal] = useState<User | null>(null);
+  const [confirmDeleteAll, setConfirmDeleteAll] = useState(false);
+  const [deleteConfirmation, setDeleteConfirmation] = useState('');
   const [acting, setActing] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -81,6 +86,33 @@ export default function UsersListPage() {
       await load();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Failed');
+    } finally {
+      setActing(null);
+    }
+  };
+
+  const closeDeleteModal = () => {
+    if (deleteModal && acting === deleteModal.id) return;
+    setDeleteModal(null);
+    setConfirmDeleteAll(false);
+    setDeleteConfirmation('');
+  };
+
+  const handleDelete = async (mode: 'keep-content' | 'delete-all') => {
+    if (!deleteModal || (mode === 'delete-all' && deleteConfirmation !== 'DELETE')) return;
+    setActing(deleteModal.id);
+    try {
+      const result = await usersApi.deleteUser(deleteModal.id, mode);
+      toast.success(mode === 'keep-content' ? 'User anonymized; content preserved' : 'User and related data deleted');
+      if (result.mediaCleanupFailures > 0) {
+        toast.info(`${result.mediaCleanupFailures} uploaded file(s) could not be removed from storage`);
+      }
+      setDeleteModal(null);
+      setConfirmDeleteAll(false);
+      setDeleteConfirmation('');
+      await load();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Failed to delete user');
     } finally {
       setActing(null);
     }
@@ -148,6 +180,14 @@ export default function UsersListPage() {
                       <td className="px-4 py-3 text-gray-500 dark:text-gray-400">{formatDate(u.createdAt)}</td>
                       <td className="px-4 py-3">
                         <div className="flex items-center justify-end gap-1">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => navigate(`/admin/users/${u.id}`)}
+                            aria-label={`View ${u.fullName}`}
+                          >
+                            <Eye size={16} />
+                          </Button>
                           {u.status === 'pending' && (
                             <>
                               <Button variant="ghost" size="icon" disabled={acting === u.id} onClick={() => action(() => usersApi.approveUser(u.id), u.id, 'User approved')} aria-label="Approve">
@@ -166,6 +206,17 @@ export default function UsersListPage() {
                           {u.status === 'inactive' && (
                             <Button variant="ghost" size="icon" disabled={acting === u.id} onClick={() => action(() => usersApi.reactivateUser(u.id), u.id, 'User reactivated')} aria-label="Reactivate">
                               <RefreshCw size={16} className="text-emerald-500" />
+                            </Button>
+                          )}
+                          {currentUser && u.id !== currentUser.id && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              disabled={acting === u.id}
+                              onClick={() => setDeleteModal(u)}
+                              aria-label={`Delete ${u.fullName}`}
+                            >
+                              <Trash2 size={16} className="text-red-500" />
                             </Button>
                           )}
                         </div>
@@ -198,6 +249,98 @@ export default function UsersListPage() {
         <ModalFooter>
           <Button variant="ghost" onClick={() => setRejectModal(null)}>Cancel</Button>
           <Button variant="danger" loading={!!acting} onClick={handleReject} disabled={!rejectReason.trim()}>Reject</Button>
+        </ModalFooter>
+      </Modal>
+
+      <Modal
+        open={!!deleteModal}
+        onClose={closeDeleteModal}
+        size="lg"
+        disableClose={!!deleteModal && acting === deleteModal.id}
+      >
+        <ModalHeader
+          title={confirmDeleteAll ? 'Confirm permanent deletion' : 'Delete user'}
+          onClose={closeDeleteModal}
+        />
+        <ModalBody>
+          {deleteModal && (
+            <div className="space-y-4 text-sm text-gray-700 dark:text-gray-300">
+              <p>
+                <span className="font-medium">{deleteModal.fullName}</span>
+                {' '}({deleteModal.email})
+              </p>
+              {confirmDeleteAll ? (
+                <>
+                  <p>
+                    This permanently deletes the account, its innovations and ideas, related comments,
+                    conversations, messages, collaboration requests, and account data. System backups
+                    are retained without this user&apos;s attribution. This cannot be undone.
+                  </p>
+                  <FormField label="Type DELETE to confirm">
+                    <Input
+                      value={deleteConfirmation}
+                      onChange={(e) => setDeleteConfirmation(e.target.value)}
+                      autoComplete="off"
+                    />
+                  </FormField>
+                </>
+              ) : (
+                <p>
+                  Choose whether to keep this user&apos;s authored content. Anonymizing removes personal
+                  account details and access while preserving innovations, ideas, and their references.
+                  Permanent deletion removes the account and related application data.
+                </p>
+              )}
+            </div>
+          )}
+        </ModalBody>
+        <ModalFooter>
+          <div className="flex w-full flex-wrap justify-end gap-2">
+            {confirmDeleteAll ? (
+              <>
+                <Button
+                  variant="ghost"
+                  disabled={!!deleteModal && acting === deleteModal.id}
+                  onClick={() => { setConfirmDeleteAll(false); setDeleteConfirmation(''); }}
+                >
+                  Back
+                </Button>
+                <Button
+                  variant="danger"
+                  loading={!!deleteModal && acting === deleteModal.id}
+                  disabled={deleteConfirmation !== 'DELETE'}
+                  onClick={() => handleDelete('delete-all')}
+                >
+                  Delete account and all data
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button
+                  variant="ghost"
+                  disabled={!!deleteModal && acting === deleteModal.id}
+                  onClick={closeDeleteModal}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  variant="outline"
+                  loading={!!deleteModal && acting === deleteModal.id}
+                  disabled={!!deleteModal && acting === deleteModal.id}
+                  onClick={() => handleDelete('keep-content')}
+                >
+                  Anonymize, keep content
+                </Button>
+                <Button
+                  variant="danger"
+                  disabled={!!deleteModal && acting === deleteModal.id}
+                  onClick={() => setConfirmDeleteAll(true)}
+                >
+                  Delete all related data
+                </Button>
+              </>
+            )}
+          </div>
         </ModalFooter>
       </Modal>
     </div>

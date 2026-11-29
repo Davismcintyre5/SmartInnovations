@@ -29,10 +29,10 @@ const getStats = asyncHandler(async (req, res) => {
     recentUsers,
     recentInnovations,
   ] = await Promise.all([
-    User.countDocuments(),
-    User.countDocuments({ status: 'pending' }),
-    User.countDocuments({ status: 'active' }),
-    User.countDocuments({ status: 'inactive' }),
+    User.countDocuments({ deletedAt: null }),
+    User.countDocuments({ status: 'pending', deletedAt: null }),
+    User.countDocuments({ status: 'active', deletedAt: null }),
+    User.countDocuments({ status: 'inactive', deletedAt: null }),
     Innovation.countDocuments(),
     Innovation.countDocuments({ status: 'pending' }),
     Innovation.countDocuments({ status: 'published' }),
@@ -50,7 +50,7 @@ const getStats = asyncHandler(async (req, res) => {
       .limit(5)
       .select('title views images slug')
       .populate('owner', 'fullName'),
-    User.find().sort({ createdAt: -1 }).limit(5).select('fullName email role status avatarUrl createdAt'),
+    User.find({ deletedAt: null }).sort({ createdAt: -1 }).limit(5).select('fullName email role status avatarUrl createdAt'),
     Innovation.find().sort({ createdAt: -1 }).limit(5).select('title status views images createdAt').populate('owner', 'fullName'),
   ]);
 

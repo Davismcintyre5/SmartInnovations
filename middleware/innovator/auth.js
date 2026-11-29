@@ -1,21 +1,28 @@
 const ApiError = require('../../utils/apiError');
+const asyncHandler = require('../../utils/asyncHandler');
+const User = require('../../models/User');
 const { verifyAccessToken } = require('../../utils/jwt');
 
-function authenticate(req, res, next) {
+const authenticate = asyncHandler(async (req, res, next) => {
   const header = req.headers.authorization || '';
   const [scheme, token] = header.split(' ');
 
   if (scheme !== 'Bearer' || !token) {
-    return next(ApiError.unauthorized('Missing or malformed token'));
+    throw ApiError.unauthorized('Missing or malformed token');
   }
 
+  let payload;
   try {
-    const payload = verifyAccessToken(token);
-    req.user = { id: payload.id, role: payload.role, status: payload.status };
-    return next();
-  } catch (err) {
-    return next(ApiError.unauthorized('Invalid or expired token'));
+    payload = verifyAccessToken(token);
+  } catch {
+    throw ApiError.unauthorized('Invalid or expired token');
   }
-}
+
+  const user = await User.findById(payload.id).select('role status deletedAt');
+  if (!user || user.deletedAt) throw ApiError.unauthorized('Invalid or expired token');
+
+  req.user = { id: user._id.toString(), role: user.role, status: user.status };
+  next();
+});
 
 module.exports = { authenticate };

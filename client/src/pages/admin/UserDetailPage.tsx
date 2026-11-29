@@ -100,11 +100,20 @@ export default function UserDetailPage() {
             </div>
 
             <dl className="mt-6 grid gap-4 sm:grid-cols-2">
+              <Field label="User ID" value={user.id} />
               <Field label="Profession" value={user.profession || '—'} />
+              <Field label="Skills" value={user.skills.length ? user.skills.join(', ') : '—'} />
               <Field label="Location" value={user.location || '—'} />
               <Field label="Phone" value={user.phone || '—'} />
               <Field label="WhatsApp" value={user.whatsapp || '—'} />
+              <Field label="LinkedIn" value={user.linkedinUrl || '—'} />
+              <Field label="Portfolio" value={user.portfolioUrl || '—'} />
+              <Field label="Role" value={user.role} />
+              <Field label="Email verification" value={user.emailVerifiedAt ? formatDateTime(user.emailVerifiedAt) : (user.emailVerified ? 'Verified' : 'Not verified')} />
+              <Field label="Approved by" value={user.approvedBy || '—'} />
+              <Field label="Approved at" value={user.approvedAt ? formatDateTime(user.approvedAt) : '—'} />
               <Field label="Joined" value={formatDate(user.createdAt)} />
+              <Field label="Updated" value={formatDateTime(user.updatedAt)} />
               <Field label="Last login" value={user.lastLoginAt ? formatDateTime(user.lastLoginAt) : '—'} />
             </dl>
 
@@ -158,11 +167,20 @@ export default function UserDetailPage() {
           <Card>
             <CardHeader><CardTitle>Settings</CardTitle></CardHeader>
             <CardBody className="text-sm space-y-2">
-              <Row label="Show contact" value={settings?.showContact ? 'Yes' : 'No'} />
-              <Row label="Show email" value={settings?.showEmail ? 'Yes' : 'No'} />
-              <Row label="Allow collaboration" value={settings?.allowCollaborationRequests ? 'Yes' : 'No'} />
+              <Row label="Show contact" value={settings ? (settings.showContact ? 'Yes' : 'No') : '—'} />
+              <Row label="Show email" value={settings ? (settings.showEmail ? 'Yes' : 'No') : '—'} />
+              <Row label="Allow collaboration" value={settings ? (settings.allowCollaborationRequests ? 'Yes' : 'No') : '—'} />
+              <Row label="Default field" value={settings?.defaultField ?? '—'} />
+              <Row label="Default stage" value={settings?.defaultStage ?? '—'} />
+              <Row label="Email notifications" value={settings ? (settings.notifyEmail ? 'Yes' : 'No') : '—'} />
+              <Row label="SMS notifications" value={settings ? (settings.notifySms ? 'Yes' : 'No') : '—'} />
+              <Row label="In-app notifications" value={settings ? (settings.notifyInapp ? 'Yes' : 'No') : '—'} />
+              <Row label="Collaboration notifications" value={settings ? (settings.notifyCollaboration ? 'Yes' : 'No') : '—'} />
+              <Row label="Comment notifications" value={settings ? (settings.notifyComments ? 'Yes' : 'No') : '—'} />
               <Row label="Profile visibility" value={settings?.profileVisibility ?? '—'} />
               <Row label="Language" value={settings?.language?.toUpperCase() ?? '—'} />
+              <Row label="Settings created" value={settings?.createdAt ? formatDateTime(settings.createdAt) : '—'} />
+              <Row label="Settings updated" value={settings?.updatedAt ? formatDateTime(settings.updatedAt) : '—'} />
             </CardBody>
           </Card>
         </div>

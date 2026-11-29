@@ -18,6 +18,7 @@ const LegalEditPage = lazy(() => import('@/pages/admin/LegalEditPage'));
 const SettingsPage = lazy(() => import('@/pages/admin/SettingsPage'));
 const BackupsPage = lazy(() => import('@/pages/admin/BackupsPage'));
 const ConversationsPage = lazy(() => import('@/pages/admin/ConversationsPage'));
+const NotificationsPage = lazy(() => import('@/pages/NotificationsPage'));
 const HealthPage = lazy(() => import('@/pages/admin/HealthPage'));
 
 function PageFallback() {
@@ -155,6 +156,14 @@ export default function AdminApp() {
           element={
             <Suspense fallback={<PageFallback />}>
               <ConversationsPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="notifications"
+          element={
+            <Suspense fallback={<PageFallback />}>
+              <NotificationsPage />
             </Suspense>
           }
         />

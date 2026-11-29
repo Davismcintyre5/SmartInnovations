@@ -7,6 +7,7 @@ import { useSite } from '@/context/SiteContext';
 import { MaintenanceNotice } from './MaintenanceNotice';
 
 const ComingSoon = lazy(() => import('./ComingSoon'));
+const NotificationsPage = lazy(() => import('@/pages/NotificationsPage'));
 
 function PageFallback() {
   return (
@@ -44,7 +45,7 @@ export default function InnovatorApp() {
         <Route path="collaborations" element={<Page><ComingSoon /></Page>} />
         <Route path="conversations" element={<Page><ComingSoon /></Page>} />
         <Route path="conversations/:id" element={<Page><ComingSoon /></Page>} />
-        <Route path="notifications" element={<Page><ComingSoon /></Page>} />
+        <Route path="notifications" element={<Page><NotificationsPage /></Page>} />
         <Route path="profile" element={<Page><ComingSoon /></Page>} />
         <Route path="settings" element={<Page><ComingSoon /></Page>} />
         <Route path="*" element={<Page><ComingSoon /></Page>} />

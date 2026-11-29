@@ -55,8 +55,8 @@ export function AdminHeader({ onMenuClick }: Props) {
           <Button
             variant="ghost"
             size="icon"
-            onClick={() => navigate('/admin/conversations')}
-            aria-label="Conversations"
+            onClick={() => navigate('/admin/notifications')}
+            aria-label="Notifications"
             className="relative"
           >
             <Bell size={18} />

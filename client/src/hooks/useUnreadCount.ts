@@ -3,6 +3,8 @@ import { unreadCount } from '@/api/innovator/notifications';
 import { useAuth } from '@/context/AuthContext';
 import { useSocket } from '@/context/SocketContext';
 
+export const UNREAD_COUNT_REFRESH_EVENT = 'app:unread-count-refresh';
+
 export function useUnreadCount() {
   const { isAuthenticated } = useAuth();
   const { socket } = useSocket();
@@ -18,6 +20,12 @@ export function useUnreadCount() {
 
   useEffect(() => {
     refresh();
+  }, [refresh]);
+
+  useEffect(() => {
+    const onRefresh = () => { void refresh(); };
+    window.addEventListener(UNREAD_COUNT_REFRESH_EVENT, onRefresh);
+    return () => window.removeEventListener(UNREAD_COUNT_REFRESH_EVENT, onRefresh);
   }, [refresh]);
 
   useEffect(() => {

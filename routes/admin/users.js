@@ -9,6 +9,7 @@ const adminGuard = [authenticate, requireActive, requireRole('admin')];
 
 router.get('/', ...adminGuard, controller.list);
 router.get('/:id', ...adminGuard, controller.getById);
+router.delete('/:id', ...adminGuard, controller.remove);
 router.patch('/:id/approve', ...adminGuard, controller.approve);
 router.patch('/:id/reject', ...adminGuard, controller.reject);
 router.patch('/:id/inactivate', ...adminGuard, controller.inactivate);

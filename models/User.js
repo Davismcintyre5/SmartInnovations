@@ -36,6 +36,7 @@ const userSchema = new mongoose.Schema(
     approvedAt: { type: Date, default: null },
     rejectionReason: { type: String, default: '' },
     lastLoginAt: { type: Date, default: null },
+    deletedAt: { type: Date, default: null },
   },
   {
     timestamps: true,
