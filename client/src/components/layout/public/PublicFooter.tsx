@@ -38,7 +38,7 @@ const LEGAL_LINKS = [
   { label: 'Content Guidelines', slug: 'content-guidelines' },
 ];
 
-export function PublicFooter() {
+export function PublicFooter({ onOpenLegal }: { onOpenLegal: (slug: string) => void }) {
   const { settings } = useSite();
   const { isAuthenticated } = useAuth();
   const toast = useToast();
@@ -206,9 +206,13 @@ export function PublicFooter() {
             <ul className="mt-3 space-y-2.5 text-sm">
               {LEGAL_LINKS.map((l) => (
                 <li key={l.slug}>
-                  <Link to={`/legal/${l.slug}`} className="text-gray-600 transition-colors hover:text-brand-500 dark:text-gray-400">
+                  <button
+                    type="button"
+                    onClick={() => onOpenLegal(l.slug)}
+                    className="text-gray-600 transition-colors hover:text-brand-500 dark:text-gray-400"
+                  >
                     {l.label}
-                  </Link>
+                  </button>
                 </li>
               ))}
             </ul>

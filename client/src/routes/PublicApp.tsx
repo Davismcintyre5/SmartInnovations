@@ -6,6 +6,13 @@ import { useSite } from '@/context/SiteContext';
 import { MaintenanceNotice } from './MaintenanceNotice';
 
 const ComingSoon = lazy(() => import('./ComingSoon'));
+const HomePage = lazy(() => import('@/pages/HomePage'));
+const InnovationsPage = lazy(() => import('@/pages/public/InnovationsPage'));
+const InnovationDetailPage = lazy(() => import('@/pages/public/InnovationDetailPage'));
+const IdeasPage = lazy(() => import('@/pages/public/IdeasPage'));
+const IdeaDetailPage = lazy(() => import('@/pages/public/IdeaDetailPage'));
+const AboutPage = lazy(() => import('@/pages/public/AboutPage'));
+const LegalDocumentRoute = lazy(() => import('@/pages/public/LegalDocumentRoute'));
 const LoginPage = lazy(() => import('@/pages/auth/LoginPage'));
 const RegisterPage = lazy(() => import('@/pages/auth/RegisterPage'));
 const ForgotPasswordPage = lazy(() => import('@/pages/auth/ForgotPasswordPage'));
@@ -43,19 +50,19 @@ export default function PublicApp() {
   return (
     <Routes>
       <Route element={<PublicLayout />}>
-        <Route index element={<Page><ComingSoon /></Page>} />
-        <Route path="innovations" element={<Page><ComingSoon /></Page>} />
-        <Route path="innovations/:id" element={<Page><ComingSoon /></Page>} />
-        <Route path="ideas" element={<Page><ComingSoon /></Page>} />
-        <Route path="ideas/:id" element={<Page><ComingSoon /></Page>} />
+        <Route index element={<Page><HomePage /></Page>} />
+        <Route path="innovations" element={<Page><InnovationsPage /></Page>} />
+        <Route path="innovations/:id" element={<Page><InnovationDetailPage /></Page>} />
+        <Route path="ideas" element={<Page><IdeasPage /></Page>} />
+        <Route path="ideas/:id" element={<Page><IdeaDetailPage /></Page>} />
         <Route path="login" element={<Page><LoginPage /></Page>} />
         <Route path="register" element={<Page><RegisterPage /></Page>} />
         <Route path="forgot-password" element={<Page><ForgotPasswordPage /></Page>} />
         <Route path="reset-password" element={<Page><ResetPasswordPage /></Page>} />
         <Route path="verify-email" element={<Page><VerifyEmailPage /></Page>} />
         <Route path="pending-approval" element={<Page><PendingApprovalPage /></Page>} />
-        <Route path="legal/:slug" element={<Page><ComingSoon /></Page>} />
-        <Route path="about" element={<Page><ComingSoon /></Page>} />
+        <Route path="legal/:slug" element={<Page><LegalDocumentRoute /></Page>} />
+        <Route path="about" element={<Page><AboutPage /></Page>} />
         <Route path="*" element={<Page><ComingSoon /></Page>} />
       </Route>
     </Routes>
