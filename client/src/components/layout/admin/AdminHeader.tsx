@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Menu, Sun, Moon, Bell, LogOut, Settings, Home, HeartPulse } from 'lucide-react';
+import { Menu, Sun, Moon, Bell, LogOut, Settings, Home, HeartPulse, LayoutDashboard } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -81,6 +81,7 @@ export function AdminHeader({ onMenuClick }: Props) {
               <div className="text-xs text-gray-500 dark:text-gray-400">{user?.email}</div>
             </div>
             <DropdownSeparator />
+            <DropdownItem onClick={() => navigate('/portal')}><LayoutDashboard size={16} /> Innovator Portal</DropdownItem>
             <DropdownItem onClick={() => navigate('/admin/settings')}><Settings size={16} /> Settings</DropdownItem>
             <DropdownItem onClick={() => navigate('/admin/health')}><HeartPulse size={16} /> System Health</DropdownItem>
             <DropdownItem onClick={() => navigate('/')}><Home size={16} /> Back to site</DropdownItem>

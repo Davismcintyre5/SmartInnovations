@@ -3,7 +3,7 @@ const env = require('../config/env');
 
 function signAccessToken(user) {
   return jwt.sign(
-    { id: user._id.toString(), role: user.role, status: user.status },
+    { id: user._id.toString(), role: user.role, roles: user.roles, status: user.status },
     env.JWT_ACCESS_SECRET,
     { expiresIn: env.JWT_ACCESS_EXPIRES }
   );

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Menu, Sun, Moon, Bell, LogOut, User as UserIcon, Settings, Home } from 'lucide-react';
+import { Menu, Sun, Moon, Bell, LogOut, User as UserIcon, Settings, Home, Shield } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
 import { Button } from '@/components/ui/Button';
 import { Avatar } from '@/components/ui/Avatar';
@@ -15,7 +15,7 @@ interface Props {
 }
 
 export function InnovatorHeader({ onMenuClick }: Props) {
-  const { user, logout } = useAuth();
+  const { user, isAdmin, logout } = useAuth();
   const { resolvedTheme, toggle } = useTheme();
   const { count } = useUnreadCount();
   const { socket } = useSocket();
@@ -79,6 +79,7 @@ export function InnovatorHeader({ onMenuClick }: Props) {
               <div className="text-xs text-gray-500 dark:text-gray-400">{user?.email}</div>
             </div>
             <DropdownSeparator />
+            {isAdmin && <DropdownItem onClick={() => navigate('/admin')}><Shield size={16} /> Admin Dashboard</DropdownItem>}
             <DropdownItem onClick={() => navigate('/portal/profile')}><UserIcon size={16} /> Profile</DropdownItem>
             <DropdownItem onClick={() => navigate('/portal/settings')}><Settings size={16} /> Settings</DropdownItem>
             <DropdownItem onClick={() => navigate('/')}><Home size={16} /> Back to site</DropdownItem>

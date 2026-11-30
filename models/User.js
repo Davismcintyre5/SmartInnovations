@@ -25,6 +25,7 @@ const userSchema = new mongoose.Schema(
     linkedinUrl: { type: String, default: '' },
     portfolioUrl: { type: String, default: '' },
     role: { type: String, enum: ['innovator', 'admin'], default: 'innovator' },
+    roles: { type: [{ type: String, enum: ['innovator', 'admin'] }], default: [] },
     status: {
       type: String,
       enum: ['pending', 'active', 'rejected', 'inactive'],
@@ -55,6 +56,7 @@ const userSchema = new mongoose.Schema(
 );
 
 userSchema.index({ status: 1, role: 1 });
+userSchema.index({ status: 1, roles: 1 });
 userSchema.index({ field: 1 });
 
 userSchema.pre('save', async function hashPw(next) {

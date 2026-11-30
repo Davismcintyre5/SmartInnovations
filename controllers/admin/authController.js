@@ -8,6 +8,7 @@ const { signAccessToken, signRefreshToken, verifyRefreshToken } = require('../..
 const { hashPassword, comparePassword } = require('../../utils/password');
 const crypto = require('crypto');
 const env = require('../../config/env');
+const { hasRole, getUserRoles } = require('../../utils/userRoles');
 
 function sha256(value) {
   return crypto.createHash('sha256').update(value).digest('hex');
@@ -33,7 +34,7 @@ const login = asyncHandler(async (req, res) => {
   const match = await user.comparePassword(password);
   if (!match) throw ApiError.unauthorized('Invalid credentials');
 
-  if (user.role !== 'admin') throw ApiError.forbidden('Admin access only');
+  if (!hasRole(user, 'admin')) throw ApiError.forbidden('Admin access only');
   if (user.status !== 'active') throw ApiError.forbidden(`Account is ${user.status}`);
 
   const accessToken = signAccessToken(user);
@@ -60,6 +61,7 @@ const login = asyncHandler(async (req, res) => {
       fullName: user.fullName,
       email: user.email,
       role: user.role,
+      roles: getUserRoles(user),
       status: user.status,
       avatarUrl: user.avatarUrl,
     },
@@ -83,7 +85,7 @@ const refresh = asyncHandler(async (req, res) => {
   if (!stored || stored.revokedAt) throw ApiError.unauthorized('Refresh token revoked');
 
   const user = await User.findById(payload.id);
-  if (!user || user.role !== 'admin' || user.status !== 'active') {
+  if (!user || !hasRole(user, 'admin') || user.status !== 'active') {
     throw ApiError.forbidden('Admin access only');
   }
 

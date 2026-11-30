@@ -176,7 +176,9 @@ export default function UsersListPage() {
                         </button>
                       </td>
                       <td className="px-4 py-3"><StatusBadge status={u.status} /></td>
-                      <td className="px-4 py-3 capitalize text-gray-700 dark:text-gray-300">{u.role}</td>
+                      <td className="px-4 py-3 capitalize text-gray-700 dark:text-gray-300">
+                        {u.roles?.includes('admin') && u.roles.includes('innovator') ? 'Innovator + admin' : u.role}
+                      </td>
                       <td className="px-4 py-3 text-gray-500 dark:text-gray-400">{formatDate(u.createdAt)}</td>
                       <td className="px-4 py-3">
                         <div className="flex items-center justify-end gap-1">

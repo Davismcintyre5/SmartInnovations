@@ -2,6 +2,7 @@ const Notification = require('../models/Notification');
 const User = require('../models/User');
 const { notifyUser } = require('../config/socket');
 const logger = require('../utils/logger');
+const { roleQuery } = require('../utils/userRoles');
 
 function io() {
   return global.__io || null;
@@ -24,7 +25,7 @@ async function notify(userId, payload) {
 }
 
 async function notifyAdmins(payload) {
-  const admins = await User.find({ role: 'admin', status: 'active' }).select('_id');
+  const admins = await User.find({ ...roleQuery('admin'), status: 'active' }).select('_id');
   const results = [];
   for (const admin of admins) {
     try {

@@ -13,7 +13,7 @@ const getById = asyncHandler(async (req, res) => {
 
   const user = await User.findOne({
     _id: req.params.id,
-    role: 'innovator',
+    $or: [{ role: 'innovator' }, { roles: 'innovator' }],
     status: 'active',
     deletedAt: null,
   })

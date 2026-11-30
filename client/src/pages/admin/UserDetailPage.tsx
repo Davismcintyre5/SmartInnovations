@@ -92,7 +92,9 @@ export default function UserDetailPage() {
                   <p className="text-sm text-gray-500 dark:text-gray-400">{user.email}</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <Badge>{user.role}</Badge>
+                  <Badge>
+                    {user.roles?.includes('admin') && user.roles.includes('innovator') ? 'Innovator + admin' : user.role}
+                  </Badge>
                   {user.field && <Badge variant="info">{user.field.name}</Badge>}
                   {user.emailVerified ? <Badge variant="success">Email verified</Badge> : <Badge variant="warning">Email unverified</Badge>}
                 </div>
@@ -108,7 +110,10 @@ export default function UserDetailPage() {
               <Field label="WhatsApp" value={user.whatsapp || '—'} />
               <Field label="LinkedIn" value={user.linkedinUrl || '—'} />
               <Field label="Portfolio" value={user.portfolioUrl || '—'} />
-              <Field label="Role" value={user.role} />
+              <Field
+                label="Role"
+                value={user.roles?.includes('admin') && user.roles.includes('innovator') ? 'Innovator + admin' : user.role}
+              />
               <Field label="Email verification" value={user.emailVerifiedAt ? formatDateTime(user.emailVerifiedAt) : (user.emailVerified ? 'Verified' : 'Not verified')} />
               <Field label="Approved by" value={user.approvedBy || '—'} />
               <Field label="Approved at" value={user.approvedAt ? formatDateTime(user.approvedAt) : '—'} />

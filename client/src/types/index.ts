@@ -28,6 +28,7 @@ export interface User {
   field: FieldRef | null; bio: string; skills: string[]
   linkedinUrl: string; portfolioUrl: string
   role: UserRole; status: UserStatus
+  roles?: UserRole[]
   emailVerified: boolean; emailVerifiedAt: string | null
   approvedBy: string | null; approvedAt: string | null
   rejectionReason: string; lastLoginAt: string | null
@@ -198,6 +199,7 @@ export interface AdminBackupSettings {
 export interface AuthUser {
   id: string; fullName: string; email: string
   role: UserRole; status: UserStatus
+  roles?: UserRole[]
   avatarUrl?: string; emailVerified?: boolean
 }
 

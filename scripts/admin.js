@@ -9,6 +9,7 @@ const mongoose = require('mongoose');
 const User = require('../models/User');
 const UserSettings = require('../models/UserSettings');
 const emailService = require('../services/emailService');
+const { hasRole, roleQuery } = require('../utils/userRoles');
 
 const blue = '\x1b[36m';
 const green = '\x1b[32m';
@@ -39,7 +40,7 @@ ${green}${bold}   ╔═══════════════════�
 }
 
 async function listAdmins() {
-  const admins = await User.find({ role: 'admin' }).select('-password');
+  const admins = await User.find(roleQuery('admin')).select('-password');
   if (admins.length === 0) {
     console.log(`\n${yellow}No admins found.${reset}\n`);
     return;
@@ -101,7 +102,7 @@ async function createAdmin() {
 }
 
 async function manageAdmin() {
-  const admins = await User.find({ role: 'admin' }).select('-password');
+  const admins = await User.find(roleQuery('admin')).select('-password');
   if (admins.length === 0) {
     console.log(`\n${yellow}No admins found.${reset}\n`);
     return;
@@ -138,7 +139,9 @@ async function manageAdmin() {
       break;
     }
     case '2': {
-      admin.role = admin.role === 'admin' ? 'innovator' : 'admin';
+      const currentlyAdmin = hasRole(admin, 'admin');
+      admin.role = currentlyAdmin ? 'innovator' : 'admin';
+      admin.roles = currentlyAdmin ? ['innovator'] : ['innovator', 'admin'];
       await admin.save();
       console.log(`\n${green}Role: ${admin.role}${reset}\n`);
       break;

@@ -26,6 +26,7 @@ const smsService = require('../../services/smsService');
 const notificationService = require('../../services/notificationService');
 const cloudinaryService = require('../../services/cloudinaryService');
 const logger = require('../../utils/logger');
+const { hasRole, roleQuery } = require('../../utils/userRoles');
 
 async function findManageableUser(id) {
   const user = await User.findOne({ _id: id, deletedAt: null });
@@ -36,14 +37,21 @@ async function findManageableUser(id) {
 const list = asyncHandler(async (req, res) => {
   const { page, limit, skip } = getPagination(req.query);
   const filter = { deletedAt: null };
+  const clauses = [];
   if (req.query.status) filter.status = req.query.status;
-  if (req.query.role) filter.role = req.query.role;
+  if (req.query.role) {
+    if (typeof req.query.role !== 'string' || !['innovator', 'admin'].includes(req.query.role)) {
+      throw ApiError.badRequest('Invalid role filter');
+    }
+    clauses.push(roleQuery(req.query.role));
+  }
   if (req.query.q) {
-    filter.$or = [
+    clauses.push({ $or: [
       { fullName: new RegExp(req.query.q, 'i') },
       { email: new RegExp(req.query.q, 'i') },
-    ];
+    ] });
   }
+  if (clauses.length) filter.$and = clauses;
 
   const [items, total] = await Promise.all([
     User.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit),
@@ -107,7 +115,7 @@ const reject = asyncHandler(async (req, res) => {
 
 const inactivate = asyncHandler(async (req, res) => {
   const user = await findManageableUser(req.params.id);
-  if (user.role === 'admin') throw ApiError.forbidden('Cannot inactivate an admin');
+  if (hasRole(user, 'admin')) throw ApiError.forbidden('Cannot inactivate an admin');
 
   user.status = 'inactive';
   await user.save();
@@ -150,12 +158,16 @@ const changeRole = asyncHandler(async (req, res) => {
 
   const user = await findManageableUser(req.params.id);
 
-  if (user.role === 'admin' && role === 'innovator') {
-    const adminCount = await User.countDocuments({ role: 'admin', status: 'active' });
+  if (hasRole(user, 'admin') && role === 'innovator') {
+    const adminCount = await User.countDocuments({
+      ...roleQuery('admin'),
+      status: 'active',
+    });
     if (adminCount <= 1) throw ApiError.badRequest('Cannot demote the last admin');
   }
 
   user.role = role;
+  user.roles = role === 'admin' ? ['innovator', 'admin'] : ['innovator'];
   await user.save();
   return apiResponse.success(res, user);
 });
@@ -180,9 +192,9 @@ const remove = asyncHandler(async (req, res) => {
       const user = await User.findOne({ _id: existingUser._id, deletedAt: null }).session(session);
       if (!user) throw ApiError.notFound('User not found');
 
-      if (user.role === 'admin' && user.status === 'active') {
+      if (hasRole(user, 'admin') && user.status === 'active') {
         const activeAdminCount = await User.countDocuments({
-          role: 'admin',
+          ...roleQuery('admin'),
           status: 'active',
           deletedAt: null,
         }).session(session);
@@ -212,6 +224,7 @@ const remove = asyncHandler(async (req, res) => {
         user.linkedinUrl = '';
         user.portfolioUrl = '';
         user.role = 'innovator';
+        user.roles = ['innovator'];
         user.status = 'inactive';
         user.emailVerified = false;
         user.emailVerifiedAt = null;

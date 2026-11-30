@@ -3,6 +3,7 @@ const emailTemplates = require('../templates/emailTemplates');
 const UserSettings = require('../models/UserSettings');
 const User = require('../models/User');
 const logger = require('../utils/logger');
+const { roleQuery } = require('../utils/userRoles');
 const env = require('../config/env');
 const { getSiteContext } = require('../utils/siteContext');
 
@@ -34,7 +35,7 @@ async function sendPendingApprovalEmail(user) {
 }
 
 async function sendNewRegistrationAdminEmails(newUser) {
-  const admins = await User.find({ role: 'admin', status: 'active' }).select('fullName email');
+  const admins = await User.find({ ...roleQuery('admin'), status: 'active' }).select('fullName email');
   const results = [];
   for (const admin of admins) {
     try {
@@ -52,7 +53,7 @@ async function sendNewRegistrationAdminEmails(newUser) {
 }
 
 async function sendAdminReviewSubmissionEmails({ itemType, itemTitle, action }) {
-  const admins = await User.find({ role: 'admin', status: 'active' }).select('fullName email');
+  const admins = await User.find({ ...roleQuery('admin'), status: 'active' }).select('fullName email');
   const results = [];
   for (const admin of admins) {
     try {

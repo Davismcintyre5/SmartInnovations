@@ -45,15 +45,15 @@ export function PublicHeader() {
     >
       <div className="px-3 py-2 text-sm font-medium text-gray-900 dark:text-gray-100">{user.fullName}</div>
       <DropdownSeparator />
-      <DropdownItem onClick={() => navigate(isAdmin ? '/admin' : '/portal')}>
-        <LayoutDashboard size={16} /> {isAdmin ? 'Admin Panel' : 'My Portal'}
+      <DropdownItem onClick={() => navigate('/portal')}>
+        <LayoutDashboard size={16} /> My Portal
       </DropdownItem>
       <DropdownItem onClick={() => navigate('/portal/profile')}>
         <UserIcon size={16} /> Profile
       </DropdownItem>
       {isAdmin && (
         <DropdownItem onClick={() => navigate('/admin')}>
-          <Shield size={16} /> Admin
+          <Shield size={16} /> Admin Panel
         </DropdownItem>
       )}
       <DropdownSeparator />

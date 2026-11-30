@@ -18,10 +18,10 @@ const authenticate = asyncHandler(async (req, res, next) => {
     throw ApiError.unauthorized('Invalid or expired token');
   }
 
-  const user = await User.findById(payload.id).select('role status deletedAt');
+  const user = await User.findById(payload.id).select('role roles status deletedAt');
   if (!user || user.deletedAt) throw ApiError.unauthorized('Invalid or expired token');
 
-  req.user = { id: user._id.toString(), role: user.role, status: user.status };
+  req.user = { id: user._id.toString(), role: user.role, roles: user.roles, status: user.status };
   next();
 });
 

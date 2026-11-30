@@ -6,6 +6,10 @@ import type { AuthUser, LoginPayload, RegisterPayload, User, UserSettings } from
 
 type Status = 'loading' | 'authenticated' | 'unauthenticated' | 'pending';
 
+function hasAdminAccess(authUser: AuthUser | null) {
+  return authUser?.role === 'admin' || authUser?.roles?.includes('admin') === true;
+}
+
 interface AuthContextValue {
   user: AuthUser | null;
   fullUser: User | null;
@@ -43,7 +47,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(authUser);
     setStatus(authUser.status === 'pending' ? 'pending' : 'authenticated');
     try {
-      const endpoint = authUser.role === 'admin' ? '/admin/auth/me' : '/auth/me';
+      const endpoint = hasAdminAccess(authUser) ? '/admin/auth/me' : '/auth/me';
       const { data } = await api.get(endpoint);
       setFullUser(data.data.user);
       setSettings(data.data.settings);
@@ -67,7 +71,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const u: User = res.data.data.user;
         await hydrate({
           id: u.id, fullName: u.fullName, email: u.email,
-          role: u.role, status: u.status, avatarUrl: u.avatarUrl,
+          role: u.role, roles: u.roles, status: u.status, avatarUrl: u.avatarUrl,
           emailVerified: u.emailVerified,
         });
       } catch {
@@ -97,7 +101,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(async () => {
     try {
-      if (user?.role === 'admin') await adminAuth.adminLogout();
+      if (hasAdminAccess(user)) await adminAuth.adminLogout();
       else await publicAuth.logout();
     } catch {}
     clear();
@@ -110,7 +114,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refreshUser = useCallback(async () => {
     try {
-      const res = await api.get(user?.role === 'admin' ? '/admin/auth/me' : '/auth/me');
+      const res = await api.get(hasAdminAccess(user) ? '/admin/auth/me' : '/auth/me');
       setFullUser(res.data.data.user);
       setSettings(res.data.data.settings);
     } catch {}
@@ -121,7 +125,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       value={{
         user, fullUser, settings, status,
         isAuthenticated: status === 'authenticated',
-        isAdmin: user?.role === 'admin',
+        isAdmin: hasAdminAccess(user),
         isPending: status === 'pending',
         login, adminLogin, register, logout, updateUser, refreshUser,
       }}

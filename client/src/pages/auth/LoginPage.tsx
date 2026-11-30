@@ -21,7 +21,7 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (status === 'authenticated') {
-      navigate(isAdmin ? '/admin' : from || '/portal', { replace: true });
+      navigate(from || (isAdmin ? '/admin' : '/portal'), { replace: true });
     } else if (status === 'pending') {
       navigate('/pending-approval', { replace: true });
     }
@@ -33,7 +33,8 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       const user = await login({ email: email.trim(), password });
-      navigate(user.role === 'admin' ? '/admin' : from || '/portal', { replace: true });
+      const isAdmin = user.role === 'admin' || user.roles?.includes('admin') === true;
+      navigate(from || (isAdmin ? '/admin' : '/portal'), { replace: true });
     } catch (e) {
       setError(getAuthError(e, 'Unable to sign in'));
     } finally {

@@ -15,6 +15,7 @@ const smsService = require('../../services/smsService');
 const notificationService = require('../../services/notificationService');
 const logger = require('../../utils/logger');
 const env = require('../../config/env');
+const { getUserRoles } = require('../../utils/userRoles');
 
 function sha256(v) {
   return crypto.createHash('sha256').update(v).digest('hex');
@@ -130,6 +131,7 @@ const login = asyncHandler(async (req, res) => {
       fullName: user.fullName,
       email: user.email,
       role: user.role,
+      roles: getUserRoles(user),
       status: user.status,
       avatarUrl: user.avatarUrl,
       emailVerified: user.emailVerified,
