@@ -8,6 +8,10 @@ import { MaintenanceNotice } from './MaintenanceNotice';
 
 const ComingSoon = lazy(() => import('./ComingSoon'));
 const NotificationsPage = lazy(() => import('@/pages/NotificationsPage'));
+const IdeasPage = lazy(() => import('@/pages/innovator/IdeasPage'));
+const CollaborationsPage = lazy(() => import('@/pages/innovator/CollaborationsPage'));
+const ConversationsPage = lazy(() => import('@/pages/innovator/ConversationsPage'));
+const InnovatorSettingsPage = lazy(() => import('@/pages/innovator/SettingsPage'));
 
 function PageFallback() {
   return (
@@ -41,13 +45,13 @@ export default function InnovatorApp() {
         <Route path="innovations" element={<Page><ComingSoon /></Page>} />
         <Route path="innovations/new" element={<Page><ComingSoon /></Page>} />
         <Route path="innovations/:id" element={<Page><ComingSoon /></Page>} />
-        <Route path="ideas" element={<Page><ComingSoon /></Page>} />
-        <Route path="collaborations" element={<Page><ComingSoon /></Page>} />
-        <Route path="conversations" element={<Page><ComingSoon /></Page>} />
-        <Route path="conversations/:id" element={<Page><ComingSoon /></Page>} />
+        <Route path="ideas" element={<Page><IdeasPage /></Page>} />
+        <Route path="collaborations" element={<Page><CollaborationsPage /></Page>} />
+        <Route path="conversations" element={<Page><ConversationsPage /></Page>} />
+        <Route path="conversations/:id" element={<Page><ConversationsPage /></Page>} />
         <Route path="notifications" element={<Page><NotificationsPage /></Page>} />
         <Route path="profile" element={<Page><ComingSoon /></Page>} />
-        <Route path="settings" element={<Page><ComingSoon /></Page>} />
+        <Route path="settings" element={<Page><InnovatorSettingsPage /></Page>} />
         <Route path="*" element={<Page><ComingSoon /></Page>} />
       </Route>
     </Routes>
