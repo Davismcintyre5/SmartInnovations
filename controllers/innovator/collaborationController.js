@@ -15,7 +15,8 @@ const logger = require('../../utils/logger');
 
 const create = asyncHandler(async (req, res) => {
   const { innovationId, message } = req.body || {};
-  if (!innovationId || !message) {
+  const contactMessage = typeof message === 'string' ? message.trim() : '';
+  if (!innovationId || !contactMessage) {
     throw ApiError.badRequest('innovationId and message are required');
   }
 
@@ -46,7 +47,7 @@ const create = asyncHandler(async (req, res) => {
     innovation: innovation._id,
     fromUser: requester._id,
     toUser: innovation.owner._id,
-    message: String(message).trim(),
+    message: contactMessage,
   });
 
   const link = `${env.APP_URL}/innovations/${innovation._id}`;
@@ -54,7 +55,7 @@ const create = asyncHandler(async (req, res) => {
   notificationService.notify(innovation.owner._id, {
     type: 'collaboration',
     title: 'New collaboration request',
-    body: `${requester.fullName} wants to collaborate on "${innovation.title}"`,
+    body: `${requester.fullName}: ${doc.message}`,
     link,
     meta: { collaborationId: doc._id.toString(), innovationId: innovation._id.toString() },
   }).catch((e) => logger.warn('notify collab failed', { err: e.message }));
@@ -63,6 +64,7 @@ const create = asyncHandler(async (req, res) => {
     owner: innovation.owner,
     requester,
     innovation,
+    message: doc.message,
     link,
   }).catch((e) => logger.warn('collab email failed', { err: e.message }));
 

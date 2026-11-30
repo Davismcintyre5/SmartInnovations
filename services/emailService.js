@@ -51,6 +51,24 @@ async function sendNewRegistrationAdminEmails(newUser) {
   return results;
 }
 
+async function sendAdminReviewSubmissionEmails({ itemType, itemTitle, action }) {
+  const admins = await User.find({ role: 'admin', status: 'active' }).select('fullName email');
+  const results = [];
+  for (const admin of admins) {
+    try {
+      const res = await send(
+        admin.email,
+        emailTemplates.adminReviewSubmission({ admin, itemType, itemTitle, action }),
+        `adminReview:${itemType}:${admin._id}`
+      );
+      results.push({ admin: admin._id, messageId: res.messageId });
+    } catch (err) {
+      results.push({ admin: admin._id, error: err.message });
+    }
+  }
+  return results;
+}
+
 async function sendApprovalEmail(user) {
   if (!(await respectsEmailPrefs(user._id))) return { skipped: true };
   return send(user.email, emailTemplates.accountApproved(user), 'approved');
@@ -78,12 +96,20 @@ async function sendVerifyEmail(user, verifyUrl) {
   return send(user.email, emailTemplates.verifyEmailLink(user, verifyUrl, ttl), 'verifyEmail');
 }
 
-async function sendCollaborationRequestEmail({ owner, requester, innovation, link }) {
+async function sendCollaborationRequestEmail({ owner, requester, innovation, message, link }) {
   if (!(await respectsEmailPrefs(owner._id))) return { skipped: true };
   return send(
     owner.email,
-    emailTemplates.collaborationRequest({ owner, requester, innovation, link }),
+    emailTemplates.collaborationRequest({ owner, requester, innovation, message, link }),
     'collabRequest'
+  );
+}
+
+async function sendPublicCollaborationRequestEmail({ owner, requester, innovation, message, link }) {
+  return send(
+    owner.email,
+    emailTemplates.collaborationRequest({ owner, requester, innovation, message, link }),
+    'publicCollabRequest'
   );
 }
 
@@ -117,6 +143,14 @@ async function sendInnovationStatusEmail({ owner, innovation, status, reason, li
     owner.email,
     emailTemplates.innovationStatus({ owner, innovation, status, reason, link }),
     'innovationStatus'
+  );
+}
+
+async function sendInnovationRevisionStatusEmail({ owner, innovation, status, reason, link }) {
+  return send(
+    owner.email,
+    emailTemplates.innovationRevisionStatus({ owner, innovation, status, reason, link }),
+    'innovationRevisionStatus'
   );
 }
 
@@ -156,6 +190,7 @@ async function sendRaw({ to, subject, bodyHtml, text, title, ctaText, ctaUrl }) 
 module.exports = {
   sendPendingApprovalEmail,
   sendNewRegistrationAdminEmails,
+  sendAdminReviewSubmissionEmails,
   sendApprovalEmail,
   sendRejectionEmail,
   sendInactiveEmail,
@@ -163,10 +198,12 @@ module.exports = {
   sendPasswordResetEmail,
   sendVerifyEmail,
   sendCollaborationRequestEmail,
+  sendPublicCollaborationRequestEmail,
   sendCollaborationAcceptedEmail,
   sendCollaborationDeclinedEmail,
   sendCommentNotificationEmail,
   sendInnovationStatusEmail,
+  sendInnovationRevisionStatusEmail,
   sendIdeaStatusEmail,
   sendAdminWelcome,
   sendRaw,

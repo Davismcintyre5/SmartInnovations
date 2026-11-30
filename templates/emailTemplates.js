@@ -146,6 +146,48 @@ async function newRegistrationAdmin(admin, newUser) {
   };
 }
 
+async function adminReviewSubmission({ admin, itemType, itemTitle, action }) {
+  const ctx = await getSiteContext();
+  const isInnovation = itemType === 'innovation';
+  const itemLabel = isInnovation ? 'innovation' : 'idea';
+  const itemLabelTitleCase = isInnovation ? 'Innovation' : 'Idea';
+  const actionLabels = {
+    submitted: `${itemLabelTitleCase} submitted for review`,
+    updated: `${itemLabelTitleCase} updated and awaiting review`,
+    resubmitted: `${itemLabelTitleCase} resubmitted for review`,
+    revision: 'Innovation update submitted for review',
+  };
+  const title = actionLabels[action];
+  if (!title) throw new Error('Unsupported admin review notification action');
+
+  const reviewUrl = isInnovation ? ctx.reviewInnovationsUrl : ctx.reviewIdeasUrl;
+  const actionDescription = action === 'updated'
+    ? 'updated'
+    : action === 'resubmitted'
+      ? 'resubmitted'
+      : 'submitted';
+  const body = `
+    <p>Hi ${escapeHtml(admin.fullName)},</p>
+    <p>An ${escapeHtml(itemLabel)} titled <strong>${escapeHtml(itemTitle)}</strong>
+    was ${escapeHtml(actionDescription)} and is awaiting review.</p>
+  `;
+  return {
+    subject: `[${ctx.siteName}] ${title}`,
+    html: layout({
+      ctx,
+      title,
+      bodyHtml: body,
+      ctaText: `Review ${isInnovation ? 'innovations' : 'ideas'}`,
+      ctaUrl: reviewUrl,
+    }),
+    text: toText([
+      `Hi ${admin.fullName},`,
+      `An ${itemLabel} titled "${itemTitle}" is awaiting review.`,
+      `Review: ${reviewUrl}`,
+    ]),
+  };
+}
+
 async function accountApproved(user) {
   const ctx = await getSiteContext();
   const title = 'Your account is approved';
@@ -271,13 +313,15 @@ async function verifyEmailLink(user, verifyUrl, ttlHours) {
   };
 }
 
-async function collaborationRequest({ owner, requester, innovation, link }) {
+async function collaborationRequest({ owner, requester, innovation, message, link }) {
   const ctx = await getSiteContext();
   const title = 'New collaboration request';
   const body = `
     <p>Hi ${escapeHtml(owner.fullName)},</p>
     <p><strong>${escapeHtml(requester.fullName)}</strong> wants to collaborate on
     <strong>${escapeHtml(innovation.title)}</strong>.</p>
+    ${requester.email ? `<p>Reply to <a href="mailto:${escapeHtml(requester.email)}">${escapeHtml(requester.email)}</a>.</p>` : ''}
+    ${message ? `<p><strong>Message:</strong></p><blockquote>${escapeHtml(message)}</blockquote>` : ''}
   `;
   return {
     subject: `[${ctx.siteName}] New collaboration request`,
@@ -288,7 +332,13 @@ async function collaborationRequest({ owner, requester, innovation, link }) {
       ctaText: 'View request',
       ctaUrl: link,
     }),
-    text: toText([`Hi ${owner.fullName},`, `${requester.fullName} wants to collaborate on "${innovation.title}".`, link]),
+    text: toText([
+      `Hi ${owner.fullName},`,
+      `${requester.fullName} wants to collaborate on "${innovation.title}".`,
+      requester.email ? `Reply to: ${requester.email}` : '',
+      message ? `Message: ${message}` : '',
+      link,
+    ]),
   };
 }
 
@@ -354,6 +404,31 @@ async function innovationStatus({ owner, innovation, status, reason, link }) {
   };
 }
 
+async function innovationRevisionStatus({ owner, innovation, status, reason, link }) {
+  const ctx = await getSiteContext();
+  const approved = status === 'approved';
+  const title = approved ? 'Innovation update approved' : 'Changes requested on innovation';
+  const message = approved
+    ? 'Your submitted changes have been approved and are now public.'
+    : 'Your submitted changes were not approved. Review the reason and update your revision.';
+  const body = `
+    <p>Hi ${escapeHtml(owner.fullName)},</p>
+    <p>${escapeHtml(message)} Innovation: <strong>${escapeHtml(innovation.title)}</strong>.</p>
+    ${reason ? `<p><strong>Reason:</strong> ${escapeHtml(reason)}</p>` : ''}
+  `;
+  return {
+    subject: `[${ctx.siteName}] ${title}`,
+    html: layout({
+      ctx,
+      title,
+      bodyHtml: body,
+      ctaText: approved ? 'View innovation' : 'Update your revision',
+      ctaUrl: link,
+    }),
+    text: toText([`Hi ${owner.fullName},`, message, `"${innovation.title}"`, reason ? `Reason: ${reason}` : '', link]),
+  };
+}
+
 async function ideaStatus({ author, idea, status, reason, link }) {
   const ctx = await getSiteContext();
   const title = `Idea ${status}`;
@@ -383,6 +458,7 @@ module.exports = {
   escapeHtml,
   pendingApproval,
   newRegistrationAdmin,
+  adminReviewSubmission,
   accountApproved,
   accountRejected,
   accountInactive,
@@ -394,6 +470,7 @@ module.exports = {
   collaborationDeclined,
   commentNotification,
   innovationStatus,
+  innovationRevisionStatus,
   ideaStatus,
   raw,
 };

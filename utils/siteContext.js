@@ -48,6 +48,7 @@ async function getSiteContext({ fresh = false } = {}) {
     pendingApprovalUrl: `${appUrl}/pending-approval`,
     reviewUsersUrl: `${adminUrl}/users?status=pending`,
     reviewInnovationsUrl: `${adminUrl}/innovations?status=pending`,
+    reviewIdeasUrl: `${adminUrl}/ideas?status=pending`,
     year: new Date().getFullYear(),
   };
 }

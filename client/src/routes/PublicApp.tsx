@@ -9,6 +9,7 @@ const ComingSoon = lazy(() => import('./ComingSoon'));
 const HomePage = lazy(() => import('@/pages/HomePage'));
 const InnovationsPage = lazy(() => import('@/pages/public/InnovationsPage'));
 const InnovationDetailPage = lazy(() => import('@/pages/public/InnovationDetailPage'));
+const InnovatorProfilePage = lazy(() => import('@/pages/public/InnovatorProfilePage'));
 const IdeasPage = lazy(() => import('@/pages/public/IdeasPage'));
 const IdeaDetailPage = lazy(() => import('@/pages/public/IdeaDetailPage'));
 const AboutPage = lazy(() => import('@/pages/public/AboutPage'));
@@ -53,6 +54,7 @@ export default function PublicApp() {
         <Route index element={<Page><HomePage /></Page>} />
         <Route path="innovations" element={<Page><InnovationsPage /></Page>} />
         <Route path="innovations/:id" element={<Page><InnovationDetailPage /></Page>} />
+        <Route path="innovators/:id" element={<Page><InnovatorProfilePage /></Page>} />
         <Route path="ideas" element={<Page><IdeasPage /></Page>} />
         <Route path="ideas/:id" element={<Page><IdeaDetailPage /></Page>} />
         <Route path="login" element={<Page><LoginPage /></Page>} />

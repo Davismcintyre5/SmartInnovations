@@ -50,4 +50,11 @@ const messageLimiter = makeLimiter({
   prefix: 'message',
 });
 
-module.exports = { apiLimiter, authLimiter, uploadLimiter, messageLimiter };
+const publicContactLimiter = makeLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  message: 'Too many contact requests. Please try again later.',
+  prefix: 'public-contact',
+});
+
+module.exports = { apiLimiter, authLimiter, uploadLimiter, messageLimiter, publicContactLimiter };

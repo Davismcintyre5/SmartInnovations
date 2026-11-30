@@ -34,7 +34,12 @@ const getStats = asyncHandler(async (req, res) => {
     User.countDocuments({ status: 'active', deletedAt: null }),
     User.countDocuments({ status: 'inactive', deletedAt: null }),
     Innovation.countDocuments(),
-    Innovation.countDocuments({ status: 'pending' }),
+    Innovation.countDocuments({
+      $or: [
+        { status: 'pending' },
+        { 'pendingRevision.status': 'pending' },
+      ],
+    }),
     Innovation.countDocuments({ status: 'published' }),
     Innovation.countDocuments({ status: 'draft' }),
     Idea.countDocuments(),

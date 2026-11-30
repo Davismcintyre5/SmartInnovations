@@ -16,6 +16,13 @@ build/
 out/
 *.tsbuildinfo
 
+# Generated PWA assets
+/client/public/apple-touch-icon.png
+/client/public/pwa-192x192.png
+/client/public/pwa-512x512.png
+/client/public/maskable-192x192.png
+/client/public/maskable-512x512.png
+
 # Logs
 *.log
 npm-debug.log*

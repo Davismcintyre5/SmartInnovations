@@ -2,6 +2,7 @@ const asyncHandler = require('../../utils/asyncHandler');
 const apiResponse = require('../../utils/apiResponse');
 const ApiError = require('../../utils/apiError');
 const Innovation = require('../../models/Innovation');
+const UserSettings = require('../../models/UserSettings');
 const { getPagination, buildMeta } = require('../../utils/pagination');
 
 const list = asyncHandler(async (req, res) => {
@@ -15,6 +16,7 @@ const list = asyncHandler(async (req, res) => {
 
   const [items, total] = await Promise.all([
     Innovation.find(filter)
+      .select('-pendingRevision')
       .populate('owner', 'fullName profession avatarUrl location')
       .populate('field', 'name slug')
       .sort({ featured: -1, publishedAt: -1, createdAt: -1 })
@@ -32,7 +34,8 @@ const getById = asyncHandler(async (req, res) => {
     status: 'published',
     isActive: true,
   })
-    .populate('owner', 'fullName profession avatarUrl location bio skills')
+    .select('-pendingRevision')
+    .populate('owner', 'fullName profession avatarUrl location')
     .populate('field', 'name slug');
 
   if (!doc) throw ApiError.notFound('Innovation not found');
@@ -42,9 +45,13 @@ const getById = asyncHandler(async (req, res) => {
     { $inc: { views: 1 } },
     { new: true, select: 'views' }
   );
+  const ownerSettings = await UserSettings.findOne({ user: doc.owner._id })
+    .select('allowCollaborationRequests');
 
   const payload = doc.toJSON();
   payload.views = updated ? updated.views : doc.views;
+  payload.owner.allowCollaborationRequests = !ownerSettings
+    || ownerSettings.allowCollaborationRequests !== false;
 
   return apiResponse.success(res, payload);
 });

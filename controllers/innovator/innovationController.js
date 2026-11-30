@@ -7,6 +7,9 @@ const { getPagination, buildMeta } = require('../../utils/pagination');
 const pick = require('../../utils/pick');
 const cloudinaryService = require('../../services/cloudinaryService');
 const aiService = require('../../services/aiService');
+const emailService = require('../../services/emailService');
+const notificationService = require('../../services/notificationService');
+const logger = require('../../utils/logger');
 
 const EDITABLE = [
   'title', 'oneLiner', 'field', 'tags', 'problem', 'solution',
@@ -19,6 +22,37 @@ function assertOwner(doc, userId) {
   }
 }
 
+function createRevision(doc) {
+  return {
+    title: doc.title,
+    oneLiner: doc.oneLiner,
+    field: doc.field,
+    tags: [...doc.tags],
+    problem: doc.problem,
+    solution: doc.solution,
+    stage: doc.stage,
+    images: doc.images.map((image) => ({ url: image.url, publicId: image.publicId })),
+    videoUrl: doc.videoUrl,
+    collaborationNeeds: [...doc.collaborationNeeds],
+    status: 'draft',
+  };
+}
+
+function getEditableTarget(doc) {
+  if (doc.status === 'draft' || doc.status === 'rejected') return doc;
+  if (doc.status !== 'published') {
+    throw ApiError.badRequest('This innovation cannot be edited in its current status');
+  }
+  if (doc.pendingRevision && doc.pendingRevision.status === 'pending') {
+    throw ApiError.conflict('Your update is waiting for review');
+  }
+  if (!doc.pendingRevision) doc.pendingRevision = createRevision(doc);
+  if (doc.pendingRevision.status === 'rejected') {
+    doc.pendingRevision.status = 'draft';
+  }
+  return doc.pendingRevision;
+}
+
 const listMine = asyncHandler(async (req, res) => {
   const { page, limit, skip } = getPagination(req.query);
   const filter = { owner: req.user.id };
@@ -27,6 +61,7 @@ const listMine = asyncHandler(async (req, res) => {
   const [items, total] = await Promise.all([
     Innovation.find(filter)
       .populate('field', 'name slug')
+      .populate('pendingRevision.field', 'name slug')
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit),
@@ -58,7 +93,9 @@ const create = asyncHandler(async (req, res) => {
 });
 
 const getOwn = asyncHandler(async (req, res) => {
-  const doc = await Innovation.findById(req.params.id).populate('field', 'name slug');
+  const doc = await Innovation.findById(req.params.id)
+    .populate('field', 'name slug')
+    .populate('pendingRevision.field', 'name slug');
   if (!doc) throw ApiError.notFound('Innovation not found');
   assertOwner(doc, req.user.id);
   return apiResponse.success(res, doc);
@@ -70,11 +107,7 @@ const update = asyncHandler(async (req, res) => {
   assertOwner(doc, req.user.id);
 
   const incoming = pick(req.body || {}, EDITABLE);
-  Object.assign(doc, incoming);
-
-  if (doc.status === 'published') {
-    doc.status = 'pending';
-  }
+  Object.assign(getEditableTarget(doc), incoming);
   await doc.save();
   return apiResponse.success(res, doc);
 });
@@ -100,13 +133,42 @@ const submitForReview = asyncHandler(async (req, res) => {
   if (!doc) throw ApiError.notFound('Innovation not found');
   assertOwner(doc, req.user.id);
 
-  if (doc.status !== 'draft') throw ApiError.badRequest('Only drafts can be submitted');
-  if (!doc.images || doc.images.length === 0) {
+  let target;
+  if (doc.status === 'published') {
+    target = doc.pendingRevision;
+    if (!target || !['draft', 'rejected'].includes(target.status)) {
+      throw ApiError.badRequest('There are no editable changes to submit');
+    }
+  } else if (doc.status === 'draft' || doc.status === 'rejected') {
+    target = doc;
+  } else {
+    throw ApiError.badRequest('This innovation cannot be submitted in its current status');
+  }
+  if (!target.images || target.images.length === 0) {
     throw ApiError.badRequest('At least one image is required');
   }
 
-  doc.status = 'pending';
+  const isRevision = doc.status === 'published';
+  if (isRevision) {
+    target.status = 'pending';
+    target.rejectionReason = '';
+    target.submittedAt = new Date();
+  } else {
+    doc.status = 'pending';
+    doc.rejectionReason = '';
+  }
   await doc.save();
+  notificationService.notifyAdmins({
+    type: 'status_change',
+    title: isRevision ? 'Innovation update submitted' : 'Innovation submitted for review',
+    body: doc.title,
+    link: '/admin/innovations?status=pending',
+  }).catch((e) => logger.warn('notify admins of innovation submission failed', { err: e.message }));
+  emailService.sendAdminReviewSubmissionEmails({
+    itemType: 'innovation',
+    itemTitle: doc.title,
+    action: isRevision ? 'revision' : 'submitted',
+  }).catch((e) => logger.warn('email admins of innovation submission failed', { err: e.message }));
   return apiResponse.success(res, doc);
 });
 
@@ -116,12 +178,13 @@ const uploadImages = asyncHandler(async (req, res) => {
   assertOwner(doc, req.user.id);
   if (!req.files || req.files.length === 0) throw ApiError.badRequest('No files uploaded');
 
+  const target = getEditableTarget(doc);
   const uploaded = await cloudinaryService.uploadMany(
     req.files,
     `rvnp/innovations/${doc._id}`,
-    doc.images.length
+    target.images.length
   );
-  doc.images.push(...uploaded);
+  target.images.push(...uploaded);
   await doc.save();
   return apiResponse.success(res, doc);
 });
@@ -131,11 +194,14 @@ const removeImage = asyncHandler(async (req, res) => {
   if (!doc) throw ApiError.notFound('Innovation not found');
   assertOwner(doc, req.user.id);
 
-  const idx = doc.images.findIndex((i) => i.publicId === req.params.publicId);
+  const target = getEditableTarget(doc);
+  const idx = target.images.findIndex((i) => i.publicId === req.params.publicId);
   if (idx === -1) throw ApiError.notFound('Image not found');
 
-  await cloudinaryService.deleteOne(req.params.publicId);
-  doc.images.splice(idx, 1);
+  const imageIsPublic = doc.status === 'published'
+    && doc.images.some((image) => image.publicId === req.params.publicId);
+  if (!imageIsPublic) await cloudinaryService.deleteOne(req.params.publicId);
+  target.images.splice(idx, 1);
   await doc.save();
   return apiResponse.success(res, doc);
 });
@@ -148,10 +214,11 @@ const reorderImages = asyncHandler(async (req, res) => {
   if (!doc) throw ApiError.notFound('Innovation not found');
   assertOwner(doc, req.user.id);
 
-  const map = new Map(doc.images.map((i) => [i.publicId, i]));
+  const target = getEditableTarget(doc);
+  const map = new Map(target.images.map((i) => [i.publicId, i]));
   const reordered = order.map((pid) => map.get(pid)).filter(Boolean);
-  const remaining = doc.images.filter((i) => !order.includes(i.publicId));
-  doc.images = [...reordered, ...remaining];
+  const remaining = target.images.filter((i) => !order.includes(i.publicId));
+  target.images = [...reordered, ...remaining];
   await doc.save();
   return apiResponse.success(res, doc);
 });

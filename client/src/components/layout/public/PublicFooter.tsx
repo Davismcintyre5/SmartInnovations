@@ -241,21 +241,30 @@ export function PublicFooter({ onOpenLegal }: { onOpenLegal: (slug: string) => v
         <div className="flex flex-col items-center justify-between gap-3 border-t border-gray-200 py-6 text-xs text-gray-500 dark:border-gray-800 dark:text-gray-400 sm:flex-row">
           <span>© {settings.year} {settings.schoolName}. All rights reserved.</span>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            {settings.customLinks?.length > 0 ? (
-              settings.customLinks.map((l) => (
-                <a
-                  key={l.url}
-                  href={l.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="hover:text-brand-500"
-                >
-                  {l.label}
-                </a>
-              ))
-            ) : (
-              <span>Built for innovators, by innovators.</span>
-            )}
+            {settings.customLinks?.length > 0
+              ? settings.customLinks.map((l) => (
+                  <a
+                    key={l.url}
+                    href={l.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="hover:text-brand-500"
+                  >
+                    {l.label}
+                  </a>
+                ))
+              : <span>Built for innovators, by innovators.</span>}
+            <span>
+              Developed by{' '}
+              <a
+                href="https://hdm.co.ke"
+                target="_blank"
+                rel="noreferrer"
+                className="font-medium hover:text-brand-500"
+              >
+                HDM Technologies
+              </a>
+            </span>
           </div>
         </div>
       </div>

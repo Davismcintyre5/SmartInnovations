@@ -20,3 +20,8 @@ export async function updateIdeaStatus(id: string, payload: { status: IdeaStatus
   const { data } = await api.patch(`/admin/ideas/${id}/status`, payload);
   return data.data;
 }
+
+export async function deleteIdea(id: string): Promise<{ deleted: boolean }> {
+  const { data } = await api.delete(`/admin/ideas/${id}`);
+  return data.data;
+}

@@ -8,6 +8,7 @@ export type UserRole = 'innovator' | 'admin'
 export type UserStatus = 'pending' | 'active' | 'rejected' | 'inactive'
 export type InnovationStage = 'concept' | 'prototype' | 'live' | 'patented'
 export type InnovationStatus = 'draft' | 'pending' | 'published' | 'rejected' | 'inactive'
+export type InnovationRevisionStatus = 'draft' | 'pending' | 'rejected'
 export type IdeaStatus = 'pending' | 'published' | 'rejected' | 'inactive'
 export type CollaborationStatus = 'pending' | 'accepted' | 'declined'
 export type ConversationStatus = 'active' | 'blocked'
@@ -30,12 +31,21 @@ export interface User {
   emailVerified: boolean; emailVerifiedAt: string | null
   approvedBy: string | null; approvedAt: string | null
   rejectionReason: string; lastLoginAt: string | null
+  allowCollaborationRequests?: boolean
   createdAt: string; updatedAt: string; deletedAt: string | null
 }
 
 export interface PublicUser {
   id: string; fullName: string; profession: string; avatarUrl: string
   location?: string; bio?: string; skills?: string[]
+  allowCollaborationRequests?: boolean
+}
+
+export interface PublicInnovatorProfile extends PublicUser {
+  bio: string; skills: string[]
+  linkedinUrl: string; portfolioUrl: string; field: FieldRef | null
+  phone: string; whatsapp: string; email: string
+  createdAt: string; allowCollaborationRequests: boolean
 }
 
 export interface UserSettings {
@@ -55,6 +65,15 @@ export interface Field {
 
 export interface InnovationImage { url: string; publicId: string }
 
+export interface InnovationRevision {
+  title: string; oneLiner: string; field: FieldRef | null
+  tags: string[]; problem: string; solution: string
+  stage: InnovationStage; images: InnovationImage[]
+  videoUrl: string; collaborationNeeds: string[]
+  status: InnovationRevisionStatus; rejectionReason: string
+  submittedAt: string | null
+}
+
 export interface Innovation {
   id: string; owner: PublicUser | User
   title: string; oneLiner: string; field: FieldRef | null
@@ -63,7 +82,13 @@ export interface Innovation {
   videoUrl: string; collaborationNeeds: string[]
   status: InnovationStatus; isActive: boolean; featured: boolean
   views: number; publishedAt: string | null; rejectionReason: string
+  pendingRevision?: InnovationRevision | null
   createdAt: string; updatedAt: string
+}
+
+export interface PublicInnovatorProfileResponse {
+  profile: PublicInnovatorProfile
+  innovations: Innovation[]
 }
 
 export interface Idea {

@@ -5,8 +5,28 @@ const Idea = require('../../models/Idea');
 const UserSettings = require('../../models/UserSettings');
 const { getPagination, buildMeta } = require('../../utils/pagination');
 const pick = require('../../utils/pick');
+const emailService = require('../../services/emailService');
+const notificationService = require('../../services/notificationService');
+const logger = require('../../utils/logger');
 
 const EDITABLE = ['title', 'description', 'field', 'tags'];
+
+function notifyAdminsOfIdeaSubmission(doc, title) {
+  notificationService.notifyAdmins({
+    type: 'status_change',
+    title,
+    body: doc.title,
+    link: '/admin/ideas?status=pending',
+  }).catch((e) => logger.warn('notify admins of idea submission failed', { err: e.message }));
+}
+
+function emailAdminsOfIdeaSubmission(doc, action) {
+  emailService.sendAdminReviewSubmissionEmails({
+    itemType: 'idea',
+    itemTitle: doc.title,
+    action,
+  }).catch((e) => logger.warn('email admins of idea submission failed', { err: e.message }));
+}
 
 function assertAuthor(doc, userId) {
   if (!doc || doc.author.toString() !== userId) throw ApiError.forbidden('Not the author');
@@ -40,6 +60,8 @@ const create = asyncHandler(async (req, res) => {
   if (!incoming.field) throw ApiError.badRequest('field is required');
 
   const doc = await Idea.create({ ...incoming, author: req.user.id, status: 'pending' });
+  notifyAdminsOfIdeaSubmission(doc, 'Idea submitted for review');
+  emailAdminsOfIdeaSubmission(doc, 'submitted');
   return apiResponse.success(res, doc, undefined, 201);
 });
 
@@ -59,9 +81,15 @@ const update = asyncHandler(async (req, res) => {
     throw ApiError.forbidden('Only pending or rejected ideas can be edited');
   }
 
+  const wasRejected = doc.status === 'rejected';
   Object.assign(doc, pick(req.body || {}, EDITABLE));
-  if (doc.status === 'rejected') doc.status = 'pending';
+  if (wasRejected) doc.status = 'pending';
   await doc.save();
+  notifyAdminsOfIdeaSubmission(
+    doc,
+    wasRejected ? 'Idea resubmitted for review' : 'Idea updated for review'
+  );
+  emailAdminsOfIdeaSubmission(doc, wasRejected ? 'resubmitted' : 'updated');
   return apiResponse.success(res, doc);
 });
 

@@ -9,7 +9,7 @@ const QUESTIONS = [
   },
   {
     question: 'Can I collaborate with an innovator?',
-    answer: 'Yes. Sign in to your account to send collaboration requests and continue discussions through the portal.',
+    answer: 'Yes. Open a published innovation and use Contact owner to send a message. You can contact the owner without an account; include your email so they can reply.',
   },
   {
     question: 'Is registration always open?',

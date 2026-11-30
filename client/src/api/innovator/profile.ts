@@ -1,12 +1,25 @@
 import api from '../axios';
 import type { MeResponse, InnovatorStats, User } from '@/types';
 
+export interface ProfileUpdatePayload {
+  fullName?: string;
+  location?: string;
+  phone?: string;
+  whatsapp?: string;
+  profession?: string;
+  field?: string | null;
+  bio?: string;
+  skills?: string[];
+  linkedinUrl?: string;
+  portfolioUrl?: string;
+}
+
 export async function getProfile(): Promise<MeResponse> {
   const { data } = await api.get('/innovator/profile');
   return data.data;
 }
 
-export async function updateProfile(payload: Partial<User>): Promise<User> {
+export async function updateProfile(payload: ProfileUpdatePayload): Promise<User> {
   const { data } = await api.patch('/innovator/profile', payload);
   return data.data;
 }

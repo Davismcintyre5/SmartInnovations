@@ -1,7 +1,10 @@
+const mongoose = require('mongoose');
 const asyncHandler = require('../../utils/asyncHandler');
 const apiResponse = require('../../utils/apiResponse');
 const ApiError = require('../../utils/apiError');
 const Idea = require('../../models/Idea');
+const Comment = require('../../models/Comment');
+const Notification = require('../../models/Notification');
 const { getPagination, buildMeta } = require('../../utils/pagination');
 const pick = require('../../utils/pick');
 const emailService = require('../../services/emailService');
@@ -52,12 +55,16 @@ const updateStatus = asyncHandler(async (req, res) => {
   const { status, reason } = req.body || {};
   const allowed = ['pending', 'published', 'rejected', 'inactive'];
   if (!allowed.includes(status)) throw ApiError.badRequest('Invalid status');
+  const rejectionReason = typeof reason === 'string' ? reason.trim() : '';
+  if (status === 'rejected' && !rejectionReason) {
+    throw ApiError.badRequest('A rejection reason is required');
+  }
 
   const doc = await Idea.findById(req.params.id).populate('author', 'fullName email');
   if (!doc) throw ApiError.notFound('Idea not found');
 
   doc.status = status;
-  if (status === 'rejected' && reason) doc.rejectionReason = reason;
+  doc.rejectionReason = status === 'rejected' ? rejectionReason : '';
   await doc.save();
 
   const link = `${env.APP_URL}/ideas/${doc._id}`;
@@ -79,4 +86,37 @@ const updateStatus = asyncHandler(async (req, res) => {
   return apiResponse.success(res, doc);
 });
 
-module.exports = { list, getById, update, updateStatus };
+const remove = asyncHandler(async (req, res) => {
+  const session = await mongoose.startSession();
+  try {
+    await session.withTransaction(async () => {
+      const doc = await Idea.findById(req.params.id).session(session);
+      if (!doc) throw ApiError.notFound('Idea not found');
+
+      const comments = await Comment.find({
+        targetType: 'idea',
+        targetId: doc._id,
+      }).select('_id').session(session);
+      const commentIds = comments.map((comment) => comment._id);
+      if (commentIds.length) {
+        await Comment.updateMany(
+          { parentComment: { $in: commentIds } },
+          { $set: { parentComment: null } },
+          { session }
+        );
+        await Comment.deleteMany({ _id: { $in: commentIds } }, { session });
+      }
+
+      await Notification.deleteMany({
+        link: `${env.APP_URL}/ideas/${doc._id}`,
+      }, { session });
+      await Idea.deleteOne({ _id: doc._id }, { session });
+    });
+  } finally {
+    await session.endSession();
+  }
+
+  return apiResponse.success(res, { deleted: true });
+});
+
+module.exports = { list, getById, update, updateStatus, remove };

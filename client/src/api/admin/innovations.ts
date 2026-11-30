@@ -21,6 +21,14 @@ export async function updateInnovationStatus(id: string, payload: { status: Inno
   return data.data;
 }
 
+export async function resolveInnovationRevision(
+  id: string,
+  payload: { decision: 'approve' | 'reject'; reason?: string }
+): Promise<{ innovation: Innovation; mediaCleanupFailures: number }> {
+  const { data } = await api.patch(`/admin/innovations/${id}/revision`, payload);
+  return data.data;
+}
+
 export async function setFeatured(id: string, featured: boolean): Promise<Innovation> {
   const { data } = await api.patch(`/admin/innovations/${id}/feature`, { featured });
   return data.data;
@@ -35,5 +43,10 @@ export async function uploadImages(id: string, files: File[]): Promise<Innovatio
 
 export async function removeImage(id: string, publicId: string): Promise<Innovation> {
   const { data } = await api.delete(`/admin/innovations/${id}/images/${publicId}`);
+  return data.data;
+}
+
+export async function deleteInnovation(id: string): Promise<{ deleted: boolean; mediaCleanupFailures: number }> {
+  const { data } = await api.delete(`/admin/innovations/${id}`);
   return data.data;
 }
